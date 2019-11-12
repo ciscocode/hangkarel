@@ -39,6 +39,11 @@ const LEG_LENGTH = 20;              /* Length of each leg segment          */
 const FOOT_BREADTH = 8;             /* Breadth across each foot segment    */
 const FOOT_LENGTH = 20;             /* Length of each foot (overlaps leg)  */
 
+/* Constants I have derived*/
+const SPACE_BETWEEN_LETTERS = 15
+const ALPHABET_STRING = "ABCDEFGHIJKLMONPQRSTUVWXYZ";
+const ALPHABET_LABEL_LENGTH = 26*SPACE_BETWEEN_LETTERS
+
 /* Main program */
 
 function HangKarel() {
@@ -52,4 +57,15 @@ function HangKarel() {
    // to execute as expected.  Restated, you should rely on parameter passing
    // and traditional top-level functions unless one or more pieces of
    // information can't possibly be passed in or returned.
+
+   createAlphabetLabel();
+
+   function createAlphabetLabel() {
+      let xCoordAlphabetLabel = (GWINDOW_WIDTH-ALPHABET_LABEL_LENGTH)*0.5
+      for (let i=0; i<ALPHABET_STRING.length; i++) {
+         let alphabetLabel = GLabel(ALPHABET_STRING[i])
+         alphabetLabel.setFont("bold " + LETTER_POINTSIZE + "px" + " " + "'Courier'");
+         gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, GWINDOW_HEIGHT-LETTER_BASELINE)
+      }
+   }   
 }
