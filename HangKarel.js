@@ -43,6 +43,8 @@ const FOOT_LENGTH = 20;             /* Length of each foot (overlaps leg)  */
 const SPACE_BETWEEN_LETTERS = 15
 const ALPHABET_STRING = "ABCDEFGHIJKLMONPQRSTUVWXYZ";
 const ALPHABET_LABEL_LENGTH = 26*SPACE_BETWEEN_LETTERS
+const Y_COORD_ALPHABET_LABEL = GWINDOW_HEIGHT-LETTER_BASELINE
+const Y_COORD_SECRET_WORD = GWINDOW_HEIGHT - WORD_BASELINE
 
 /* Main program */
 
@@ -61,11 +63,40 @@ function HangKarel() {
    createAlphabetLabel();
 
    function createAlphabetLabel() {
+      //this function created an Alphabet label that is centered at the bottom of the window
       let xCoordAlphabetLabel = (GWINDOW_WIDTH-ALPHABET_LABEL_LENGTH)*0.5
       for (let i=0; i<ALPHABET_STRING.length; i++) {
          let alphabetLabel = GLabel(ALPHABET_STRING[i])
          alphabetLabel.setFont("bold " + LETTER_POINTSIZE + "px" + " " + "'Courier'");
-         gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, GWINDOW_HEIGHT-LETTER_BASELINE)
+         gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, Y_COORD_ALPHABET_LABEL)
       }
-   }   
+   }
+   
+   //function letterClicks() {
+      gw.addEventListener("click", clickAction)
+
+      function clickAction(e) {
+         let label = gw.getElementAt(e.getX(),e.getY())
+         if (e.getY() >= Y_COORD_ALPHABET_LABEL) {
+            label.setColor('red')
+            //return label
+         }
+         console.log(label)
+      }
+   //}
+   
+   randomWord()
+
+   function randomWord() {
+      //this function creates a randomWord and displays it in its hidden form
+      let dashedWord = ""
+      for (let i=0; i<secret.length; i++) {
+         dashedWord += "-"
+      }
+      let dashedLabel = GLabel(dashedWord)
+      dashedLabel.setFont("bold " + WORD_POINTSIZE + "px" + " " + "'Courier'")
+      let xCoordSecretWord = (GWINDOW_WIDTH-dashedLabel.getWidth())*0.5
+      gw.add(dashedLabel, xCoordSecretWord, Y_COORD_SECRET_WORD)
+   }
+
 }
