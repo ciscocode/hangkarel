@@ -69,21 +69,22 @@ function HangKarel() {
          let alphabetLabel = GLabel(ALPHABET_STRING[i])
          alphabetLabel.setFont("bold " + LETTER_POINTSIZE + "px" + " " + "'Courier'");
          gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, Y_COORD_ALPHABET_LABEL)
-      }
+         let letterHeight = alphabetLabel.getHeight() //added this in to find the height of the letters in order to know which area of the letter could be clickable
+         console.log(letterHeight)
+      } 
    }
    
-   //function letterClicks() {
-      gw.addEventListener("click", clickAction)
-
-      function clickAction(e) {
-         let label = gw.getElementAt(e.getX(),e.getY())
-         if (e.getY() >= Y_COORD_ALPHABET_LABEL) {
+   //the following code allows me to detect mouse clicks on letters
+   gw.addEventListener("click", clickAction)
+   function clickAction(e) {
+      let label = gw.getElementAt(e.getX(),e.getY())
+      if (gw.getElementAt(e.getX(),e.getY())!== null ) {
+         clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-21 //This is the area that allows me to click on the letters. the 21 is the height of the letters. I must refactor this solution. 
+         if (e.getY() >= clickableArea) {
             label.setColor('red')
-            //return label
-         }
-         console.log(label)
+         }   
       }
-   //}
+   }
    
    randomWord()
 
@@ -98,5 +99,4 @@ function HangKarel() {
       let xCoordSecretWord = (GWINDOW_WIDTH-dashedLabel.getWidth())*0.5
       gw.add(dashedLabel, xCoordSecretWord, Y_COORD_SECRET_WORD)
    }
-
 }
