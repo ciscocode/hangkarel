@@ -52,6 +52,7 @@ function HangKarel() {
    let gw = GWindow(GWINDOW_WIDTH, GWINDOW_HEIGHT);
    let numWords = HANGKAREL_WORDS.length;
    let secret = HANGKAREL_WORDS[randomInteger(0, numWords - 1)];
+   console.log(secret)
    // You fill in the rest along with any helper and callback functions.
 
    // Note: you should only be definiing functions as inner functions
@@ -59,8 +60,11 @@ function HangKarel() {
    // to execute as expected.  Restated, you should rely on parameter passing
    // and traditional top-level functions unless one or more pieces of
    // information can't possibly be passed in or returned.
-
+   let letterHeight;
    createAlphabetLabel();
+   randomWord()
+   gw.addEventListener("click", clickAction)
+
 
    function createAlphabetLabel() {
       //this function created an Alphabet label that is centered at the bottom of the window
@@ -69,25 +73,31 @@ function HangKarel() {
          let alphabetLabel = GLabel(ALPHABET_STRING[i])
          alphabetLabel.setFont("bold " + LETTER_POINTSIZE + "px" + " " + "'Courier'");
          gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, Y_COORD_ALPHABET_LABEL)
-         let letterHeight = alphabetLabel.getHeight() //added this in to find the height of the letters in order to know which area of the letter could be clickable
-         console.log(letterHeight)
+         letterHeight = alphabetLabel.getHeight() //added this in to find the height of the letters in order to know which area of the letter could be clickable
       } 
    }
    
    //the following code allows me to detect mouse clicks on letters
-   gw.addEventListener("click", clickAction)
    function clickAction(e) {
       let label = gw.getElementAt(e.getX(),e.getY())
       if (gw.getElementAt(e.getX(),e.getY())!== null ) {
-         clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-21 //This is the area that allows me to click on the letters. the 21 is the height of the letters. I must refactor this solution. 
+         clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-letterHeight //This is the area that allows me to click on the letters. the 21 is the height of the letters. I must refactor this solution. 
          if (e.getY() >= clickableArea) {
-            label.setColor('red')
+            let labelString =label.getLabel() //this turns my label into a string
+            for (let i =0; i<secret.length; i++) {
+               if (labelString==secret.charAt(i)) { //checks each letter in the secret word to see if it matches the label string
+                  label.setColor(CORRECT_COLOR) 
+                  let hiddenWordString = labelString 
+                  console.log(hiddenWordString)
+               }
+            }
+            if (label.getColor() !== CORRECT_COLOR) { //this sets the letters to red
+               label.setColor(INCORRECT_COLOR)
+            }
          }   
       }
    }
    
-   randomWord()
-
    function randomWord() {
       //this function creates a randomWord and displays it in its hidden form
       let dashedWord = ""
