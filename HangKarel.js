@@ -60,53 +60,72 @@ function HangKarel() {
    // to execute as expected.  Restated, you should rely on parameter passing
    // and traditional top-level functions unless one or more pieces of
    // information can't possibly be passed in or returned.
+
+   //the following variables are defined here so that they can be accessed in multiple functions
    let letterHeight;
+   let dashedWord = ""
+   let updatedAnswerString = ""
+
+   for (let i=0; i<secret.length; i++) {
+      dashedWord += "-"
+   }
+   let dashedLabel = GLabel(dashedWord)
+
    createAlphabetLabel();
    randomWord()
    gw.addEventListener("click", clickAction)
 
-
    function createAlphabetLabel() {
-      //this function created an Alphabet label that is centered at the bottom of the window
+      //this function creates an Alphabet label that is centered at the bottom of the window
       let xCoordAlphabetLabel = (GWINDOW_WIDTH-ALPHABET_LABEL_LENGTH)*0.5
       for (let i=0; i<ALPHABET_STRING.length; i++) {
          let alphabetLabel = GLabel(ALPHABET_STRING[i])
          alphabetLabel.setFont("bold " + LETTER_POINTSIZE + "px" + " " + "'Courier'");
          gw.add(alphabetLabel, xCoordAlphabetLabel + SPACE_BETWEEN_LETTERS*i, Y_COORD_ALPHABET_LABEL)
-         letterHeight = alphabetLabel.getHeight() //added this in to find the height of the letters in order to know which area of the letter could be clickable
+         letterHeight = alphabetLabel.getHeight() //added this in to find the height of the letters in order to know which area of the letter could be clickable in my clickAction function
       } 
    }
    
-   //the following code allows me to detect mouse clicks on letters
+   //the following function allows me to detect mouse clicks on letters
    function clickAction(e) {
       let label = gw.getElementAt(e.getX(),e.getY())
       if (gw.getElementAt(e.getX(),e.getY())!== null ) {
-         clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-letterHeight //This is the area that allows me to click on the letters. the 21 is the height of the letters. I must refactor this solution. 
+         clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-letterHeight //This is the area that allows me to click on the letters.  
          if (e.getY() >= clickableArea) {
             let labelString =label.getLabel() //this turns my label into a string
             for (let i =0; i<secret.length; i++) {
                if (labelString==secret.charAt(i)) { //checks each letter in the secret word to see if it matches the label string
                   label.setColor(CORRECT_COLOR) 
-                  let hiddenWordString = labelString 
-                  console.log(hiddenWordString)
+                  updateCorrectLetters(dashedWord,updatedAnswerString,i) //if the letter is correct I update the label in the cneter of the window
                }
             }
-            if (label.getColor() !== CORRECT_COLOR) { //this sets the letters to red
+            if (label.getColor() !== CORRECT_COLOR) { //this sets incorrect letters to red
                label.setColor(INCORRECT_COLOR)
             }
          }   
       }
    }
-   
+
    function randomWord() {
       //this function creates a randomWord and displays it in its hidden form
-      let dashedWord = ""
-      for (let i=0; i<secret.length; i++) {
-         dashedWord += "-"
-      }
-      let dashedLabel = GLabel(dashedWord)
       dashedLabel.setFont("bold " + WORD_POINTSIZE + "px" + " " + "'Courier'")
       let xCoordSecretWord = (GWINDOW_WIDTH-dashedLabel.getWidth())*0.5
       gw.add(dashedLabel, xCoordSecretWord, Y_COORD_SECRET_WORD)
    }
+
+   //this function updates the empty dashed label and replaces it with a new label that includes the correct letters that have been clicked
+   function updateCorrectLetters(originalString, updatedAnswerString, indexOfLetter) {
+      str1 = originalString.substring(0,indexOfLetter)
+      str2 = secret.charAt(indexOfLetter)
+      str3 = originalString.substring(indexOfLetter+1, originalString.length)
+      updatedAnswerString = str1 + str2 + str3
+      dashedWord = updatedAnswerString
+      dashedLabel.setLabel(updatedAnswerString)
+   }
+
+   
+
+
+
 }
+
