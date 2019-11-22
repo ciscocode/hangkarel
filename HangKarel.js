@@ -61,11 +61,21 @@ function HangKarel() {
    // and traditional top-level functions unless one or more pieces of
    // information can't possibly be passed in or returned.
 
-   //the following variables are defined here so that they can be accessed in multiple functions
+   //the following variables/strings/arrays are defined here so that they can be accessed in multiple functions
    let letterHeight;
-   let dashedWord = ""
    let updatedAnswerString = ""
+   let incorrectGuesses = 0
 
+   let drawingArray = [
+      karelBody,
+      screen,
+      slot,
+      rightLeg,
+      rightFoot,
+      leftLeg,
+      leftFoot,
+]
+   let dashedWord = ""
    for (let i=0; i<secret.length; i++) {
       dashedWord += "-"
    }
@@ -86,21 +96,36 @@ function HangKarel() {
       } 
    }
    
-   //the following function allows me to detect mouse clicks on letters
    function clickAction(e) {
+         //the following function allows me to detect mouse clicks on letters & performs an action 
+         //depending on whether or not I clicked a correct letter
       let label = gw.getElementAt(e.getX(),e.getY())
       if (gw.getElementAt(e.getX(),e.getY())!== null ) {
          clickableArea = GWINDOW_HEIGHT-LETTER_BASELINE-letterHeight //This is the area that allows me to click on the letters.  
          if (e.getY() >= clickableArea) {
-            let labelString =label.getLabel() //this turns my label into a string
-            for (let i =0; i<secret.length; i++) {
-               if (labelString==secret.charAt(i)) { //checks each letter in the secret word to see if it matches the label string
-                  label.setColor(CORRECT_COLOR) 
-                  updateCorrectLetters(dashedWord,updatedAnswerString,i) //if the letter is correct I update the label in the cneter of the window
+            if (dashedWord!==secret) { //the following code should only run if I do not have the final answer
+               let labelString =label.getLabel() //this turns my label into a string
+               for (let i =0; i<secret.length; i++) {
+                  if (labelString==secret.charAt(i)) { //code runs if I click a correct letter
+                     label.setColor(CORRECT_COLOR) 
+                     updateCorrectLetters(dashedWord,updatedAnswerString,i)
+                     console.log(dashedWord)
+                     if (dashedWord==secret) { //this checks to see if you have finally found all the letters to the secret word
+                        youWin()
+                     }  
+                  }
                }
-            }
-            if (label.getColor() !== CORRECT_COLOR) { //this sets incorrect letters to red
-               label.setColor(INCORRECT_COLOR)
+               if (label.getColor() !== CORRECT_COLOR) { //code runs if I click an incorrect letter
+                  label.setColor(INCORRECT_COLOR)
+                  incorrectGuesses += 1
+                  drawingArray[incorrectGuesses-1]()
+                  if (incorrectGuesses==MAX_INCORRECT_GUESSES) { //sequence of events that occurs once you run our of guesses and lose
+                     youLose()
+                     for (let j=0; j<secret.length; j++) {
+                        updateCorrectLetters(dashedWord,updatedAnswerString,j) //this dispays the correct word after you have lost
+                     }
+                  }
+               }
             }
          }   
       }
@@ -113,8 +138,8 @@ function HangKarel() {
       gw.add(dashedLabel, xCoordSecretWord, Y_COORD_SECRET_WORD)
    }
 
-   //this function updates the empty dashed label and replaces it with a new label that includes the correct letters that have been clicked
    function updateCorrectLetters(originalString, updatedAnswerString, indexOfLetter) {
+      //this function updates the empty dashed label and replaces it with a new label that includes the correct letters that have been clicked
       str1 = originalString.substring(0,indexOfLetter)
       str2 = secret.charAt(indexOfLetter)
       str3 = originalString.substring(indexOfLetter+1, originalString.length)
@@ -123,9 +148,72 @@ function HangKarel() {
       dashedLabel.setLabel(updatedAnswerString)
    }
 
-   
+   //the following functions create the images of Karels Body parts
+   function karelBody() {
+      let body = GPolygon()
+      body.addVertex(-BODY_WIDTH/2,-BODY_HEIGHT/2)
+      body.addVertex((BODY_WIDTH/2)-UPPER_NOTCH,-BODY_HEIGHT/2)
+      body.addVertex(BODY_WIDTH/2,-BODY_HEIGHT/2 + UPPER_NOTCH )
+      body.addVertex(BODY_WIDTH/2,BODY_HEIGHT/2)
+      body.addVertex(-BODY_WIDTH/2 + LOWER_NOTCH, BODY_HEIGHT/2)
+      body.addVertex(-BODY_WIDTH/2, BODY_HEIGHT/2 - LOWER_NOTCH)
 
+      body.setFilled(true)
+      body.setFillColor(BODY_COLOR)
 
+      gw.add(body,GWINDOW_WIDTH/2,BODY_HEIGHT-KAREL_IMAGE_TOP)
+   }
 
+   function screen() {
+      let screen = GPolygon()
+      screen.addVertex(-SCREEN_WIDTH/2,-SCREEN_HEIGHT/2)
+      screen.addVertex(SCREEN_WIDTH/2,-SCREEN_HEIGHT/2)
+      screen.addVertex(SCREEN_WIDTH/2,SCREEN_HEIGHT/2)
+      screen.addVertex(-SCREEN_WIDTH/2,SCREEN_HEIGHT/2)
+
+      screen.setFilled(true)
+      screen.setFillColor("white")
+
+      gw.add(screen,GWINDOW_WIDTH/2,BODY_HEIGHT-KAREL_IMAGE_TOP-SCREEN_INSET_Y/2)
+   }
+
+   function slot() {
+      gw.add(GLine(GWINDOW_WIDTH/2,BODY_HEIGHT/2+SLOT_INSET_Y-KAREL_IMAGE_TOP,GWINDOW_WIDTH/2+SLOT_WIDTH,BODY_HEIGHT/2+SLOT_INSET_Y-KAREL_IMAGE_TOP)) //change coordinates
+   }
+
+   function rightLeg() {
+      let rightLeg = GRect(GWINDOW_WIDTH/2-BODY_WIDTH/2 + RIGHT_LEG_INSET_X,BODY_HEIGHT+KAREL_IMAGE_TOP, LEG_BREADTH,LEG_LENGTH)
+      rightLeg.setFilled(true)
+      gw.add(rightLeg)
+   }
+
+   function rightFoot() {
+      let rightFoot = GRect(GWINDOW_WIDTH/2-BODY_WIDTH/2 + RIGHT_LEG_INSET_X,BODY_HEIGHT+KAREL_IMAGE_TOP+(LEG_LENGTH-FOOT_BREADTH),FOOT_LENGTH,FOOT_BREADTH)
+      rightFoot.setFilled(true)
+      gw.add(rightFoot)
+   }
+
+   function leftLeg() {
+      let leftLeg = GRect(GWINDOW_WIDTH/2-BODY_WIDTH/2-LEG_LENGTH,KAREL_IMAGE_TOP+LEFT_LEG_INSET_Y,LEG_LENGTH,LEG_BREADTH)
+      leftLeg.setFilled(true)
+      gw.add(leftLeg)
+   }
+
+   function leftFoot() {
+      let leftFoot = GRect(GWINDOW_WIDTH/2-BODY_WIDTH/2-LEG_LENGTH,KAREL_IMAGE_TOP+LEFT_LEG_INSET_Y,FOOT_BREADTH,FOOT_LENGTH)
+      leftFoot.setFilled(true)
+      gw.add(leftFoot)
+   }
+
+   function youWin() {
+      let winMessage = GLabel("You win!")
+      winMessage.setFont(MESSAGE_POINTSIZE+"px Serif")
+      gw.add(winMessage,GWINDOW_WIDTH/4,GWINDOW_HEIGHT- MESSAGE_BASELINE)
+   }
+   function youLose() {
+      let loseMessage = GLabel("You lose!")
+      loseMessage.setFont(MESSAGE_POINTSIZE+"px Serif")
+      gw.add(loseMessage,GWINDOW_WIDTH/4,GWINDOW_HEIGHT- MESSAGE_BASELINE)
+   }
 }
 
